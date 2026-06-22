@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-content">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Welcome back, <strong>{{ current_user.fullname }}</strong></div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stat-cards">
+    <div class="stat-card">
+      <div class="stat-card-icon green"><i class="fa-solid fa-shield-check"></i></div>
+      <div class="stat-card-num" style="color:var(--primary)">Secure</div>
+      <div class="stat-card-lbl">Security Status</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon blue"><i class="fa-solid fa-clock-rotate-left"></i></div>
+      <div class="stat-card-num" style="font-size:18px;">
+        {% if current_user.last_login %}{{ current_user.last_login.strftime('%b %d, %H:%M') }}{% else %}N/A{% endif %}
+      </div>
+      <div class="stat-card-lbl">Last Login</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon green"><i class="fa-solid fa-calendar-plus"></i></div>
+      <div class="stat-card-num" style="font-size:17px;">{{ current_user.created_at.strftime('%b %d, %Y') }}</div>
+      <div class="stat-card-lbl">Member Since</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon {% if current_user.role == 'admin' %}purple{% else %}blue{% endif %}">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div class="stat-card-num" style="font-size:20px;text-transform:capitalize;">{{ current_user.role }}</div>
+      <div class="stat-card-lbl">Account Role</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start">
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <div class="profile-banner"></div>
+      <div class="profile-body">
+        <div class="avatar">{{ current_user.fullname[0] | upper }}</div>
+        <div class="profile-name">{{ current_user.fullname }}</div>
+        <div class="profile-username">@{{ current_user.username }}</div>
+
+        <div class="profile-info-item">
+          <i class="fa-regular fa-envelope"></i>
+          <div>
+            <div class="info-lbl">Email</div>
+            <div class="info-val">{{ current_user.email }}</div>
+          </div>
+        </div>
+        <div class="profile-info-item">
+          <i class="fa-solid fa-user-shield"></i>
+          <div>
+            <div class="info-lbl">Role</div>
+            <span class="badge {% if current_user.role == 'admin' %}badge-blue{% else %}badge-green{% endif %}" style="margin-top:4px;text-transform:capitalize">{{ current_user.role }}</span>
+          </div>
+        </div>
+        <div class="profile-info-item">
+          <i class="fa-solid fa-circle-check" style="color:var(--primary)"></i>
+          <div>
+            <div class="info-lbl">Account Status</div>
+            <span class="badge badge-green" style="margin-top:4px"><i class="fa-solid fa-circle" style="font-size:7px"></i> Active &amp; Secure</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fa-solid fa-list-check" style="color:var(--primary)"></i>
+        <h3>Recent Account Activity</h3>
+      </div>
+      <div class="card-body">
+        {% if current_user.activity_logs %}
+          <div class="timeline">
+            {% for log in current_user.activity_logs|sort(attribute='timestamp', reverse=true) %}
+              {% if loop.index <= 8 %}
+                <div class="timeline-item">
+                  <div class="timeline-title">{{ log.action }}</div>
+                  <div class="timeline-meta">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }} &bull; IP: {{ log.ip_address }}</div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="text-align:center;padding:40px;color:var(--text-muted)">
+            <i class="fa-regular fa-clock" style="font-size:32px;margin-bottom:12px;display:block"></i>
+            No activity recorded yet.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>document.addEventListener('DOMContentLoaded', initAdminCharts);</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-content">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div class="page-title">Security Operations Center</div>
+      <div class="page-sub">Administrator Dashboard — all systems operational</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <span class="badge badge-green"><i class="fa-solid fa-circle" style="font-size:7px"></i> System Online</span>
+      <a href="{{ url_for('logout') }}" class="btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-cards" style="margin-bottom:28px;">
+    <div class="stat-card">
+      <div class="stat-card-icon blue"><i class="fa-solid fa-users"></i></div>
+      <div class="stat-card-num" id="stat-total-users">--</div>
+      <div class="stat-card-lbl">Total Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon green"><i class="fa-solid fa-right-to-bracket"></i></div>
+      <div class="stat-card-num" id="stat-success-logins">--</div>
+      <div class="stat-card-lbl">Successful Logins</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div class="stat-card-num" id="stat-failed-logins">--</div>
+      <div class="stat-card-lbl">Failed Attempts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon purple"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="stat-card-num flex" id="stat-security-score" style="font-size:28px;">--<span style="font-size:16px;color:var(--text-muted);align-self:flex-end;margin-bottom:2px">/100</span></div>
+      <div class="stat-card-lbl">Security Score</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:28px;">
+    <div class="card">
+      <div class="card-header">
+        <i class="fa-solid fa-chart-line" style="color:var(--primary)"></i>
+        <h3>Login Activity — Last 7 Days</h3>
+      </div>
+      <div class="card-body" style="padding-top:0">
+        <div style="height:260px"><canvas id="activityChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <i class="fa-solid fa-chart-pie" style="color:#8b5cf6"></i>
+        <h3>Success vs Failed</h3>
+      </div>
+      <div class="card-body" style="padding-top:0">
+        <div style="height:260px;display:flex;align-items:center;justify-content:center"><canvas id="ratioChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tables -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+
+    <!-- Users Table -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fa-solid fa-users-gear" style="color:var(--primary)"></i>
+        <h3>User Management</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar-sm">{{ user.username[0]|upper }}</div>
+                  <div>
+                    <div class="user-name">{{ user.username }}</div>
+                    <div class="user-email">{{ user.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge {% if user.role == 'admin' %}badge-blue{% else %}badge-gray{% endif %}" style="text-transform:capitalize">{{ user.role }}</span>
+              </td>
+              <td>
+                {% if user.is_locked %}
+                  <span class="badge" style="background:#fff1f2;color:#b91c1c"><i class="fa-solid fa-lock" style="font-size:10px"></i> Locked</span>
+                {% else %}
+                  <span class="badge badge-green"><i class="fa-solid fa-circle" style="font-size:7px"></i> Active</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Activity Logs -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fa-solid fa-clipboard-list" style="color:#8b5cf6"></i>
+        <h3>Recent Activity</h3>
+      </div>
+      <div style="max-height:380px;overflow-y:auto">
+        {% for log in recent_logs %}
+        <div class="log-item">
+          <div class="log-icon
+            {% if log.action == 'Successful login' %}green
+            {% elif 'Failed' in log.action %}red
+            {% elif 'locked' in log.action %}red
+            {% elif 'registration' in log.action %}blue
+            {% else %}badge-gray{% endif %}">
+            {% if log.action == 'Successful login' %}<i class="fa-solid fa-right-to-bracket"></i>
+            {% elif 'Failed' in log.action %}<i class="fa-solid fa-triangle-exclamation"></i>
+            {% elif 'locked' in log.action %}<i class="fa-solid fa-lock"></i>
+            {% elif 'registration' in log.action %}<i class="fa-solid fa-user-plus"></i>
+            {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="log-action">{{ log.action }}</div>
+            <div class="log-meta">{% if log.user %}{{ log.user.username }}{% else %}Unknown{% endif %} &bull; {{ log.ip_address }}</div>
+          </div>
+          <div class="log-time">
+            {{ log.timestamp.strftime('%H:%M') }}<br>{{ log.timestamp.strftime('%d %b') }}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

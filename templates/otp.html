@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+    <div class="auth-title">Two-Factor Auth</div>
+    <div class="auth-sub">Enter the 6-digit verification code</div>
+
+    <div class="demo-box">
+      <i class="fa-solid fa-circle-info"></i> <strong>Demo Mode:</strong> Check your terminal console for the OTP code.
+    </div>
+
+    <form method="POST" action="">
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        {{ form.otp_code.label(class="form-label", style="text-align:center;display:block") }}
+        {{ form.otp_code(class="form-input otp-input form-input-plain", placeholder="000000", maxlength="6", autocomplete="off") }}
+        {% for e in form.otp_code.errors %}<div class="error-text" style="justify-content:center"><i class="fa-solid fa-circle-exclamation"></i>{{ e }}</div>{% endfor %}
+      </div>
+      <input type="submit" class="btn-form" value="Verify & Proceed">
+    </form>
+
+    <div class="auth-footer">
+      <a href="{{ url_for('login') }}" class="link-green">← Back to Login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

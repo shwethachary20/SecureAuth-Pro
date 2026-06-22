@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-icon"><i class="fa-solid fa-user-lock"></i></div>
+    <div class="auth-title">Welcome Back</div>
+    <div class="auth-sub">Sign in to your SecureAuth Pro account</div>
+
+    <form method="POST" action="">
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.login_id.label(class="form-label") }}
+        <div class="input-wrap">
+          <i class="fa-regular fa-envelope input-icon"></i>
+          {{ form.login_id(class="form-input" + (" error" if form.login_id.errors else ""), placeholder="Username or Email") }}
+        </div>
+        {% for e in form.login_id.errors %}<div class="error-text"><i class="fa-solid fa-circle-exclamation"></i>{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label class="form-label" style="margin-bottom:0">Password</label>
+          <a href="#" class="link-green" style="font-size:12.5px">Forgot password?</a>
+        </div>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock input-icon"></i>
+          {{ form.password(class="form-input" + (" error" if form.password.errors else ""), placeholder="••••••••", id="login-password") }}
+          <span class="password-toggle" onclick="togglePwd('login-password')"><i class="fa-regular fa-eye" id="login-password-eye"></i></span>
+        </div>
+        {% for e in form.password.errors %}<div class="error-text"><i class="fa-solid fa-circle-exclamation"></i>{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="remember-row">
+        <label class="check-label">
+          {{ form.remember(class="") }} Remember me
+        </label>
+      </div>
+
+      {{ form.submit(class="btn-form") }}
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="{{ url_for('register') }}" class="link-green" style="font-weight:700">Create one now</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

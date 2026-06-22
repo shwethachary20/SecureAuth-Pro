@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card auth-card-wide">
+    <div class="auth-icon"><i class="fa-solid fa-user-plus"></i></div>
+    <div class="auth-title">Create Account</div>
+    <div class="auth-sub">Join SecureAuth Pro — it's free to get started</div>
+
+    <form method="POST" action="" id="registrationForm">
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.fullname.label(class="form-label") }}
+        <div class="input-wrap">
+          <i class="fa-regular fa-id-card input-icon"></i>
+          {{ form.fullname(class="form-input", placeholder="John Doe") }}
+        </div>
+        {% for e in form.fullname.errors %}<div class="error-text"><i class="fa-solid fa-circle-exclamation"></i>{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          {{ form.username.label(class="form-label") }}
+          <div class="input-wrap">
+            <i class="fa-regular fa-user input-icon"></i>
+            {{ form.username(class="form-input", placeholder="johndoe123") }}
+          </div>
+          {% for e in form.username.errors %}<div class="error-text"><i class="fa-solid fa-circle-exclamation"></i>{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          {{ form.email.label(class="form-label") }}
+          <div class="input-wrap">
+            <i class="fa-regular fa-envelope input-icon"></i>
+            {{ form.email(class="form-input", placeholder="john@example.com") }}
+          </div>
+          {% for e in form.email.errors %}<div class="error-text"><i class="fa-solid fa-circle-exclamation"></i>{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:20px">
+        {{ form.password.label(class="form-label") }}
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock input-icon"></i>
+          {{ form.password(class="form-input", placeholder="••••••••", id="reg-password") }}
+          <span class="password-toggle" onclick="togglePwd('reg-password')"><i class="fa-regular fa-eye" id="reg-password-eye"></i></span>
+        </div>
+        {% for e in form.password.errors %}<div class="error-text"><i class="fa-solid fa-circle-exclamation"></i>{{ e }}</div>{% endfor %}
+        <!-- Strength Meter -->
+        <div class="strength-bars" style="margin-top:10px">
+          <div class="s-bar" id="sb1"></div>
+          <div class="s-bar" id="sb2"></div>
+          <div class="s-bar" id="sb3"></div>
+          <div class="s-bar" id="sb4"></div>
+        </div>
+        <div class="strength-row">
+          <span>Password strength</span>
+          <span id="strength-text" style="color:var(--text-muted)">None</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">8+ chars, uppercase, lowercase, number & special character</div>
+      </div>
+
+      <div class="form-group">
+        {{ form.confirm_password.label(class="form-label") }}
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock input-icon"></i>
+          {{ form.confirm_password(class="form-input", placeholder="••••••••") }}
+        </div>
+        {% for e in form.confirm_password.errors %}<div class="error-text"><i class="fa-solid fa-circle-exclamation"></i>{{ e }}</div>{% endfor %}
+      </div>
+
+      {{ form.submit(class="btn-form") }}
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{{ url_for('login') }}" class="link-green" style="font-weight:700">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
